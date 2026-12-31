@@ -700,28 +700,26 @@
      * Note: Browsers may block background fetch() from local file:// URLs.
      * Hosting this file on GitHub Pages / Netlify / Vercel fixes that automatically.
      */
+    const WORKER_URL = 'https://pilla-ntfy.rcknghacker.workers.dev';
+
     async function sendNtfyNotification(title, message, priority = '4', tags = '') {
-      const safeTitle = String(title || 'For Pilla').trim();
-      const safeMessage = String(message || safeTitle).trim();
-      const fullText = `${safeTitle}: ${safeMessage}`;
-    
-      const getParams = new URLSearchParams({
-        message: fullText,
-        priority: String(priority),
-      });
-      if (tags) getParams.set('tags', tags);
-    
-      const publishUrl = `${NTFY_SERVER}/${encodeURIComponent(NTFY_TOPIC)}/publish?${getParams.toString()}`;
-    
       try {
-        await fetch(publishUrl, { method: 'GET', mode: 'no-cors' });
-        return true;
+        const res = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: String(title || 'For Pilla').trim(),
+            message: String(message || title || 'New response').trim(),
+            priority: String(priority),
+            tags: String(tags || ''),
+          }),
+        });
+        return res.ok;
       } catch (err) {
-        console.warn('ntfy GET failed:', err);
+        console.warn('Notification failed:', err);
         return false;
       }
     }
-
     // -------------------------------------------------
     // 1. Animated Starry Sky, Shooting Stars & Floating Particles
     // -------------------------------------------------
