@@ -704,36 +704,20 @@
       const safeTitle = String(title || 'For Pilla').trim();
       const safeMessage = String(message || safeTitle).trim();
       const fullText = `${safeTitle}: ${safeMessage}`;
-
+    
       const getParams = new URLSearchParams({
         message: fullText,
         priority: String(priority),
       });
       if (tags) getParams.set('tags', tags);
-
+    
       const publishUrl = `${NTFY_SERVER}/${encodeURIComponent(NTFY_TOPIC)}/publish?${getParams.toString()}`;
-      console.log('Sending ntfy notification:', publishUrl);
-
+    
       try {
-        const res = await fetch(`${NTFY_SERVER}/${encodeURIComponent(NTFY_TOPIC)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: fullText,
-        });
-        if (res.ok) {
-          console.log('ntfy delivered successfully!');
-          return true;
-        }
-      } catch (err) {
-        console.warn('Direct POST blocked (normal on local file:// pages):', err);
-      }
-
-      // Fallback: no-cors GET to the exact /publish URL
-      try {
-        await fetch(publishUrl, { mode: 'no-cors' });
+        await fetch(publishUrl, { method: 'GET', mode: 'no-cors' });
         return true;
       } catch (err) {
-        console.warn('Fallback GET failed:', err);
+        console.warn('ntfy GET failed:', err);
         return false;
       }
     }
